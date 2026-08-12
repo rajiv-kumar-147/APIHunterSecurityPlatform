@@ -22,6 +22,163 @@ namespace Platform.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Platform.Domain.Entities.ApiHunterRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AccountTier")
+                        .HasColumnType("text");
+
+                    b.Property<string>("ApiType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("AwsAccountId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("AwsRiskLevel")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Balance")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("FirstFoundUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ImportedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastCheckedUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LastFoundUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("MaskedKey")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RawKeyEncrypted")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("SearchProvider")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("SourceRecordId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ValidationResponse")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SourceRecordId")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "ApiType");
+
+                    b.ToTable("api_hunter_records", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.ApiHunterRepoReference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ApiHunterRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CodeContext")
+                        .HasColumnType("text");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("FileUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("FoundUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("RepoName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RepoOwner")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("RepoUrl")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("SourceReferenceId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApiHunterRecordId");
+
+                    b.HasIndex("SourceReferenceId")
+                        .IsUnique();
+
+                    b.HasIndex("RepoOwner", "RepoName");
+
+                    b.ToTable("api_hunter_repo_references", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.ApiHunterSyncState", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("LastSyncCompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("LastSyncStartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("LastSyncedKeyId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("RecordsImported")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RecordsSkipped")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RecordsUpdated")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("api_hunter_sync_states", (string)null);
+                });
+
             modelBuilder.Entity("Platform.Domain.Entities.AuditEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -338,6 +495,17 @@ namespace Platform.Infrastructure.Persistence.Migrations
                     b.ToTable("user_permissions", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Domain.Entities.ApiHunterRepoReference", b =>
+                {
+                    b.HasOne("Platform.Domain.Entities.ApiHunterRecord", "ApiHunterRecord")
+                        .WithMany("RepoReferences")
+                        .HasForeignKey("ApiHunterRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ApiHunterRecord");
+                });
+
             modelBuilder.Entity("Platform.Domain.Entities.AuditEvent", b =>
                 {
                     b.HasOne("Platform.Domain.Entities.User", "User")
@@ -387,6 +555,11 @@ namespace Platform.Infrastructure.Persistence.Migrations
                     b.Navigation("Permission");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.ApiHunterRecord", b =>
+                {
+                    b.Navigation("RepoReferences");
                 });
 
             modelBuilder.Entity("Platform.Domain.Entities.Permission", b =>
