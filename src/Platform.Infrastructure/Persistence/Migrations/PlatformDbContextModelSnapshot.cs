@@ -777,6 +777,15 @@ namespace Platform.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<DateTime?>("ProcessedForFindingAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ProcessingClaimToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ProcessingClaimedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("ProviderName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -815,6 +824,8 @@ namespace Platform.Infrastructure.Persistence.Migrations
                     b.HasIndex("AnalysisJobId");
 
                     b.HasIndex("CandidateId", "ValidatedAtUtc");
+
+                    b.HasIndex("ProcessedForFindingAtUtc", "ValidatedAtUtc");
 
                     b.HasIndex("Status", "ProviderName");
 
@@ -981,6 +992,294 @@ namespace Platform.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("permissions", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.RemediationAction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActionFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ActionType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ApprovalReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("ApprovedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ApprovedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)");
+
+                    b.Property<DateTime?>("ExecutionCompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExecutionStartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("PreExecutionRiskScore")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ProposedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProviderKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ProviderResourceReference")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<DateTime?>("RejectedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("RejectedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RejectionReason")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("RepositoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("RequiresApproval")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("VerificationClaimToken")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("VerificationClaimedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActionFingerprint")
+                        .IsUnique();
+
+                    b.HasIndex("ApprovedByUserId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("FindingId");
+
+                    b.HasIndex("ProposedByUserId");
+
+                    b.HasIndex("RejectedByUserId");
+
+                    b.HasIndex("RepositoryId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("remediation_actions", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.RemediationActionHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ChangedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<Guid>("RemediationActionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("RemediationActionId");
+
+                    b.ToTable("remediation_action_histories", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.RemediationExecution", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ActionVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ExecutionDurationMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("FailureReason")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<int?>("PostExecutionRiskScore")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PreExecutionRiskScore")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProviderKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ProviderOperationId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ProviderResourceReference")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("RemediationActionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("Success")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StartedAtUtc");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("RemediationActionId", "ActionVersion")
+                        .IsUnique();
+
+                    b.ToTable("remediation_executions", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.RemediationVerification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("PostExecutionRiskScore")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PreExecutionRiskScore")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RemediationActionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RemediationExecutionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RiskDelta")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("ValidationResultStatus")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("VerificationDetailsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime>("VerifiedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RemediationActionId")
+                        .IsUnique();
+
+                    b.HasIndex("RemediationExecutionId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("remediation_verifications", (string)null);
                 });
 
             modelBuilder.Entity("Platform.Domain.Entities.Repository", b =>
@@ -1197,6 +1496,67 @@ namespace Platform.Infrastructure.Persistence.Migrations
                     b.ToTable("repository_sources", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Domain.Entities.SecurityAlertLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AlertFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("AlertReason")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("CandidateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ClaimToken")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ClaimedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FindingFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid?>("FindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid?>("RepositoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("RiskScore")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("SentAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FindingFingerprint");
+
+                    b.HasIndex("AlertFingerprint", "SentAtUtc");
+
+                    b.ToTable("security_alert_logs", (string)null);
+                });
+
             modelBuilder.Entity("Platform.Domain.Entities.SecurityFinding", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1230,6 +1590,10 @@ namespace Platform.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("LastObservedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("LifecycleVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("RepositoryId")
                         .HasColumnType("uuid");
@@ -1272,6 +1636,8 @@ namespace Platform.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("FindingFingerprint")
                         .IsUnique();
+
+                    b.HasIndex("ResolvedByUserId");
 
                     b.HasIndex("SnapshotId");
 
@@ -1342,6 +1708,51 @@ namespace Platform.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("security_finding_evidence", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.SecurityFindingStatusHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ChangedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FindingId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FromStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("MetadataJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)");
+
+                    b.Property<string>("ToStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("FindingId");
+
+                    b.ToTable("security_finding_status_histories", (string)null);
                 });
 
             modelBuilder.Entity("Platform.Domain.Entities.SecurityIntelligenceEdge", b =>
@@ -1788,6 +2199,93 @@ namespace Platform.Infrastructure.Persistence.Migrations
                     b.Navigation("Permission");
                 });
 
+            modelBuilder.Entity("Platform.Domain.Entities.RemediationAction", b =>
+                {
+                    b.HasOne("Platform.Domain.Entities.User", "ApprovedByUser")
+                        .WithMany()
+                        .HasForeignKey("ApprovedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Platform.Domain.Entities.SecurityFinding", "Finding")
+                        .WithMany("RemediationActions")
+                        .HasForeignKey("FindingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Platform.Domain.Entities.User", "ProposedByUser")
+                        .WithMany()
+                        .HasForeignKey("ProposedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Platform.Domain.Entities.User", "RejectedByUser")
+                        .WithMany()
+                        .HasForeignKey("RejectedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Platform.Domain.Entities.Repository", "Repository")
+                        .WithMany()
+                        .HasForeignKey("RepositoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ApprovedByUser");
+
+                    b.Navigation("Finding");
+
+                    b.Navigation("ProposedByUser");
+
+                    b.Navigation("RejectedByUser");
+
+                    b.Navigation("Repository");
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.RemediationActionHistory", b =>
+                {
+                    b.HasOne("Platform.Domain.Entities.User", "ChangedByUser")
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Platform.Domain.Entities.RemediationAction", "RemediationAction")
+                        .WithMany("Histories")
+                        .HasForeignKey("RemediationActionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChangedByUser");
+
+                    b.Navigation("RemediationAction");
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.RemediationExecution", b =>
+                {
+                    b.HasOne("Platform.Domain.Entities.RemediationAction", "RemediationAction")
+                        .WithMany("Executions")
+                        .HasForeignKey("RemediationActionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RemediationAction");
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.RemediationVerification", b =>
+                {
+                    b.HasOne("Platform.Domain.Entities.RemediationAction", "RemediationAction")
+                        .WithOne("Verification")
+                        .HasForeignKey("Platform.Domain.Entities.RemediationVerification", "RemediationActionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Platform.Domain.Entities.RemediationExecution", "RemediationExecution")
+                        .WithMany()
+                        .HasForeignKey("RemediationExecutionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("RemediationAction");
+
+                    b.Navigation("RemediationExecution");
+                });
+
             modelBuilder.Entity("Platform.Domain.Entities.RepositoryRiskScore", b =>
                 {
                     b.HasOne("Platform.Domain.Entities.Repository", "Repository")
@@ -1836,12 +2334,19 @@ namespace Platform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Platform.Domain.Entities.User", "ResolvedByUser")
+                        .WithMany()
+                        .HasForeignKey("ResolvedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Platform.Domain.Entities.RepositorySnapshot", "Snapshot")
                         .WithMany()
                         .HasForeignKey("SnapshotId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Repository");
+
+                    b.Navigation("ResolvedByUser");
 
                     b.Navigation("Snapshot");
                 });
@@ -1853,6 +2358,24 @@ namespace Platform.Infrastructure.Persistence.Migrations
                         .HasForeignKey("FindingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Finding");
+                });
+
+            modelBuilder.Entity("Platform.Domain.Entities.SecurityFindingStatusHistory", b =>
+                {
+                    b.HasOne("Platform.Domain.Entities.User", "ChangedByUser")
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Platform.Domain.Entities.SecurityFinding", "Finding")
+                        .WithMany("StatusHistories")
+                        .HasForeignKey("FindingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ChangedByUser");
 
                     b.Navigation("Finding");
                 });
@@ -1935,6 +2458,15 @@ namespace Platform.Infrastructure.Persistence.Migrations
                     b.Navigation("UserPermissions");
                 });
 
+            modelBuilder.Entity("Platform.Domain.Entities.RemediationAction", b =>
+                {
+                    b.Navigation("Executions");
+
+                    b.Navigation("Histories");
+
+                    b.Navigation("Verification");
+                });
+
             modelBuilder.Entity("Platform.Domain.Entities.Repository", b =>
                 {
                     b.Navigation("Occurrences");
@@ -1952,6 +2484,10 @@ namespace Platform.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Platform.Domain.Entities.SecurityFinding", b =>
                 {
                     b.Navigation("Evidences");
+
+                    b.Navigation("RemediationActions");
+
+                    b.Navigation("StatusHistories");
                 });
 
             modelBuilder.Entity("Platform.Domain.Entities.SecurityIntelligenceNode", b =>
